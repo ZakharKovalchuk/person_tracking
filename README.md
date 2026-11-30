@@ -2,7 +2,7 @@
 
 An end-to-end computer vision pipeline for real-time pedestrian detection and multi-object tracking on RGB video streams. Engineered for high spatial precision on crowded urban scenes, resilience to occlusions and lighting shifts, low false-positive rates on complex person-free backgrounds, and real-time GPU deployment.
 
-![Tracking Demo Preview](outputs/figures/tracking_preview.jpg)
+![Tracking Demo Preview](outputs/figures/tracking_demo.gif)
 
 ---
 
@@ -26,7 +26,7 @@ person_tracking/
 │   └── best.pt                    # Fine-tuned YOLO11s weights (960px input resolution)
 ├── outputs/
 │   ├── figures/
-│   │   ├── tracking_preview.jpg           # Sample annotated frame from ByteTrack pipeline
+│   │   ├── tracking_demo.gif              # Animated real-time ByteTrack demonstration
 │   │   ├── train_results.png              # Training & validation loss/metric curves
 │   │   ├── train_PR_curve.png             # Validation Precision-Recall curve
 │   │   ├── train_F1_curve.png             # Validation F1-confidence curve
