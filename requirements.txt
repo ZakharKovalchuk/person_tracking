@@ -9,3 +9,4 @@ onnxslim>=0.1.50
 onnxruntime-gpu>=1.20.0
 tensorrt>=10.0.0
 matplotlib>=3.9.0
+lap>=0.5.12
