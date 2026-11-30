@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 
 
 def get_pixel_augmentations() -> A.Compose:
-    """Піксельні аугментації (без зміни координат боксів) для інтеграції в цикл YOLO."""
+    """Pixel-level augmentations (without modifying bounding boxes) for YOLO training integration."""
     return A.Compose(
         [
             A.OneOf(
@@ -36,7 +36,7 @@ def get_pixel_augmentations() -> A.Compose:
 
 
 def get_custom_augmentations() -> A.Compose:
-    """Повний кастомний пайплайн (піксельні + геометричні з прив'язкою до BBox)."""
+    """Full custom augmentation pipeline (pixel + geometric transforms with BBox synchronization)."""
     return A.Compose(
         [
             *get_pixel_augmentations().transforms,
@@ -122,7 +122,7 @@ def visualize_augmentations(dataset_dir: str, out_path: str, num_samples: int = 
     plt.tight_layout()
     plt.savefig(out_path, dpi=150)
     plt.close()
-    print(f"[SUCCESS] Приклади аугментацій збережено: {out_path}")
+    print(f"[SUCCESS] Augmentation previews saved to: {out_path}")
 
 
 if __name__ == "__main__":

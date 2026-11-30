@@ -11,7 +11,7 @@ BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 RAW_DIR = os.path.join(BASE_DIR, "data", "raw")
 OUT_DIR = os.path.join(BASE_DIR, "data", "yolo_dataset")
 
-# Жорсткий спліт по відеопослідовностях (кадри з одного відео не потрапляють у різні частини)
+# Sequence-level split to prevent frames from the same video from leaking across splits.
 SPLIT_MAP = {
     "MOT17-02-FRCNN": "train",
     "MOT17-04-FRCNN": "train",
@@ -22,14 +22,14 @@ SPLIT_MAP = {
     "MOT17-13-FRCNN": "test",
 }
 
-FRAME_STRIDE = 3  # Беремо кожен 3-й кадр для зменшення надлишковості сусідніх кадрів
+FRAME_STRIDE = 3  # Sample every 3rd frame to reduce redundancy across consecutive frames.
 
 
 def download_file(url: str, dest_path: str):
     if os.path.exists(dest_path):
-        print(f"[INFO] Файл вже існує: {dest_path}")
+        print(f"[INFO] File already exists: {dest_path}")
         return
-    print(f"[INFO] Завантаження {url} ...")
+    print(f"[INFO] Downloading {url} ...")
     urllib.request.urlretrieve(url, dest_path)
 
 
@@ -40,7 +40,7 @@ def prepare_mot17():
 
     mot_extracted = os.path.join(RAW_DIR, "MOT17")
     if not os.path.exists(mot_extracted):
-        print("[INFO] Розпакування MOT17.zip...")
+        print("[INFO] Extracting MOT17.zip...")
         with zipfile.ZipFile(mot_zip, "r") as zf:
             zf.extractall(RAW_DIR)
 
@@ -60,11 +60,11 @@ def prepare_mot17():
         cols = ["frame", "id", "x", "y", "w", "h", "conf", "cls", "vis"]
         df = pd.read_csv(gt_path, names=cols)
 
-        # Тільки клас pedestrian (cls == 1), валідні бокси (conf == 1) та видимість >= 25%
+        # Keep pedestrians (cls == 1), valid ground-truth boxes (conf == 1), and visibility >= 25%.
         df = df[(df["cls"] == 1) & (df["conf"] == 1) & (df["vis"] >= 0.25)]
 
         frames = sorted(df["frame"].unique())[::FRAME_STRIDE]
-        print(f"[INFO] {seq_name} -> {split} ({len(frames)} кадрів)")
+        print(f"[INFO] {seq_name} -> {split} ({len(frames)} frames)")
 
         for frame_idx in tqdm(frames, leave=False):
             img_name = f"{frame_idx:06d}.jpg"
@@ -102,7 +102,7 @@ def prepare_mot17():
 
 
 def add_negative_samples_to_test(max_negatives: int = 250):
-    """Додає 250 кадрів з COCO val2017 БЕЗ людей (але з іншими об'єктами) у test."""
+    """Add person-free COCO val2017 frames (containing other objects) to the test split."""
     ann_zip = os.path.join(RAW_DIR, "annotations_trainval2017.zip")
     download_file(
         "http://images.cocodataset.org/annotations/annotations_trainval2017.zip",
@@ -130,7 +130,7 @@ def add_negative_samples_to_test(max_negatives: int = 250):
         if img["id"] not in images_with_person and img["id"] in images_with_other_objects
     ][:max_negatives]
 
-    print(f"[INFO] Завантаження {len(neg_candidates)} негативних кадрів (без людей) у test...")
+    print(f"[INFO] Downloading {len(neg_candidates)} negative frames (no persons) into test...")
     for img_info in tqdm(neg_candidates):
         file_name = img_info["file_name"]
         url = f"http://images.cocodataset.org/val2017/{file_name}"
@@ -155,7 +155,7 @@ names:
 """
     with open(yaml_path, "w") as f:
         f.write(content)
-    print(f"[SUCCESS] Конфіг датасету збережено: {yaml_path}")
+    print(f"[SUCCESS] Dataset config saved to: {yaml_path}")
 
 
 if __name__ == "__main__":

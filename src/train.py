@@ -6,7 +6,7 @@ from augmentations import get_pixel_augmentations
 
 
 class CustomAugDetectionTrainer(DetectionTrainer):
-    """Інтеграція кастомного пайплану Albumentations у тренувальний цикл YOLO."""
+    """Integrate a custom Albumentations pipeline into the YOLO training loop."""
 
     def build_dataset(self, img_path, mode="train", batch=None):
         dataset = super().build_dataset(img_path, mode=mode, batch=batch)
@@ -16,7 +16,7 @@ class CustomAugDetectionTrainer(DetectionTrainer):
                 for t in dataset.transforms.transforms:
                     if type(t).__name__ == "Albumentations":
                         t.transform = custom_tf
-                        print("[INFO] Підключено кастомні аугментації з src/augmentations.py")
+                        print("[INFO] Attached custom augmentations from src/augmentations.py")
         return dataset
 
 
@@ -60,7 +60,7 @@ def train_detector():
         if os.path.exists(src_plot):
             shutil.copy2(src_plot, os.path.join(figures_dir, f"train_{plot_name}"))
 
-    print(f"[SUCCESS] Найкращі ваги збережено: {best_weights_dst}")
+    print(f"[SUCCESS] Best weights saved to: {best_weights_dst}")
 
 
 if __name__ == "__main__":

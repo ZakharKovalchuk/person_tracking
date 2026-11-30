@@ -8,7 +8,7 @@ from ultralytics import YOLO
 
 
 def compute_iou_matrix(boxes1: np.ndarray, boxes2: np.ndarray) -> np.ndarray:
-    """Обчислює матрицю IoU між двома масивами боксів у форматі [x1, y1, x2, y2]."""
+    """Compute the pairwise IoU matrix between two box arrays in [x1, y1, x2, y2] format."""
     if len(boxes1) == 0 or len(boxes2) == 0:
         return np.zeros((len(boxes1), len(boxes2)), dtype=np.float32)
 
@@ -29,7 +29,7 @@ def compute_iou_matrix(boxes1: np.ndarray, boxes2: np.ndarray) -> np.ndarray:
 
 
 def compute_ap(recalls: np.ndarray, precisions: np.ndarray) -> float:
-    """Обчислює Average Precision (101-point COCO interpolation)."""
+    """Compute Average Precision using 101-point COCO interpolation."""
     mrec = np.concatenate(([0.0], recalls, [1.0]))
     mpre = np.concatenate(([1.0], precisions, [0.0]))
     for i in range(len(mpre) - 2, -1, -1):
@@ -39,7 +39,7 @@ def compute_ap(recalls: np.ndarray, precisions: np.ndarray) -> float:
 
 
 def get_size_bucket(box: np.ndarray) -> str:
-    """Категорія розміру за стандартом COCO (площа у пікселях при оригінальній роздільній здатності)."""
+    """Assign a COCO object size bucket based on pixel area at original resolution."""
     area = (box[2] - box[0]) * (box[3] - box[1])
     if area < 32 ** 2:
         return "Small (<32x32)"
@@ -66,7 +66,7 @@ def evaluate_model(weights_path: str, imgsz: int = 960, conf_op: float = 0.35, i
     neg_images_with_fp = 0
     neg_total_fp_boxes = 0
 
-    print(f"[INFO] Запуск оцінки моделі {weights_path} на {len(test_files)} тестових кадрах...")
+    print(f"[INFO] Evaluating model {weights_path} on {len(test_files)} test frames...")
     for fname in tqdm(test_files):
         img_path = os.path.join(test_img_dir, fname)
         lbl_path = os.path.join(test_lbl_dir, f"{os.path.splitext(fname)[0]}.txt")
@@ -184,11 +184,11 @@ def evaluate_model(weights_path: str, imgsz: int = 960, conf_op: float = 0.35, i
     }
 
     print("=" * 78)
-    print("\n[Оцінка хибних тривог на негативних кадрах COCO без людей]")
-    print(f"  Всього негативних кадрів:           {neg_total_images}")
-    print(f"  Чистих кадрів (0 хибних рамок):     {neg_total_images - neg_images_with_fp} ({100 - fp_image_rate:.1f}%)")
-    print(f"  Кадрів із хибними спрацьовуваннями: {neg_images_with_fp} ({fp_image_rate:.1f}%)")
-    print(f"  Всього хибних рамок (при conf>={conf_op}): {neg_total_fp_boxes}\n")
+    print("\n[False-Positive Evaluation on Person-Free COCO Frames]")
+    print(f"  Total negative frames:             {neg_total_images}")
+    print(f"  Clean frames (0 false boxes):      {neg_total_images - neg_images_with_fp} ({100 - fp_image_rate:.1f}%)")
+    print(f"  Frames with false positives:       {neg_images_with_fp} ({fp_image_rate:.1f}%)")
+    print(f"  Total false boxes (at conf>={conf_op}): {neg_total_fp_boxes}\n")
 
     json_path = os.path.join(out_dir, "test_evaluation.json")
     with open(json_path, "w") as f:
@@ -221,7 +221,7 @@ def evaluate_model(weights_path: str, imgsz: int = 960, conf_op: float = 0.35, i
     plt.tight_layout()
     plt.savefig(fig_path, dpi=150)
     plt.close()
-    print(f"[SUCCESS] Звіт збережено у {json_path} та {fig_path}")
+    print(f"[SUCCESS] Evaluation report saved to {json_path} and {fig_path}")
 
 
 if __name__ == "__main__":
