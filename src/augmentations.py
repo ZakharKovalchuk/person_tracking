@@ -5,24 +5,17 @@ import albumentations as A
 import matplotlib.pyplot as plt
 
 
-def get_custom_augmentations() -> A.Compose:
-    """
-    Кастомний пайплайн аугментацій для відеодетекції людей у реальному часі.
-    Кожна трансформація вирішує конкретну проблему відеопотоку.
-    """
+def get_pixel_augmentations() -> A.Compose:
+    """Піксельні аугментації (без зміни координат боксів) для інтеграції в цикл YOLO."""
     return A.Compose(
         [
-            # 1. Адаптація до перепадів освітлення (тіні, контрове світло, сутінки)
             A.OneOf(
                 [
-                    A.RandomBrightnessContrast(
-                        brightness_limit=0.25, contrast_limit=0.25, p=1.0
-                    ),
+                    A.RandomBrightnessContrast(brightness_limit=0.25, contrast_limit=0.25, p=1.0),
                     A.CLAHE(clip_limit=3.0, tile_grid_size=(8, 8), p=1.0),
                 ],
                 p=0.6,
             ),
-            # 2. Імітація змазування при швидкому русі людини або панорамуванні камери
             A.OneOf(
                 [
                     A.MotionBlur(blur_limit=(3, 7), p=1.0),
@@ -30,7 +23,6 @@ def get_custom_augmentations() -> A.Compose:
                 ],
                 p=0.3,
             ),
-            # 3. Імітація перекриття (occlusion) стовпами, авто чи іншими пішоходами
             A.CoarseDropout(
                 num_holes_range=(1, 4),
                 hole_height_range=(16, 48),
@@ -38,7 +30,16 @@ def get_custom_augmentations() -> A.Compose:
                 fill=0,
                 p=0.4,
             ),
-            # 4. Інваріантність до напрямку руху та легкого нахилу камери спостереження
+            A.GaussNoise(std_range=(0.02, 0.08), p=0.25),
+        ]
+    )
+
+
+def get_custom_augmentations() -> A.Compose:
+    """Повний кастомний пайплайн (піксельні + геометричні з прив'язкою до BBox)."""
+    return A.Compose(
+        [
+            *get_pixel_augmentations().transforms,
             A.HorizontalFlip(p=0.5),
             A.Affine(
                 scale=(0.85, 1.15),
@@ -46,8 +47,6 @@ def get_custom_augmentations() -> A.Compose:
                 rotate=(-8, 8),
                 p=0.5,
             ),
-            # 5. Стійкість до шумів матриці дешевих IP-камер у нічний час
-            A.GaussNoise(std_range=(0.02, 0.08), p=0.25),
         ],
         bbox_params=A.BboxParams(
             format="yolo",
@@ -69,7 +68,6 @@ def load_yolo_sample(img_path: str, lbl_path: str):
                 if len(parts) == 5:
                     cls_id = int(parts[0])
                     xc, yc, bw, bh = [float(x) for x in parts[1:]]
-                    # Захист від виходу за межі [0, 1] через округлення float
                     x1 = max(0.0, xc - bw / 2.0)
                     y1 = max(0.0, yc - bh / 2.0)
                     x2 = min(1.0, xc + bw / 2.0)
