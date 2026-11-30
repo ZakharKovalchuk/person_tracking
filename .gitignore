@@ -14,3 +14,6 @@ runs/
 .DS_Store
 Thumbs.db
 yolo11s.pt
+models/best.onnx
+models/best.engine
+data/sample_test.mp4
