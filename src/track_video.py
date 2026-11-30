@@ -8,14 +8,14 @@ from ultralytics import YOLO
 
 
 def build_demo_video_from_mot(mot_seq_dir: str, out_video_path: str, fps: int = 30) -> str:
-    """Збирає тестовий MP4-відеоролик із кадрів послідовності MOT17, якщо готового відео ще немає."""
+    """Assemble a test MP4 video from MOT17 sequence frames if no input video exists yet."""
     if os.path.exists(out_video_path):
         return out_video_path
 
     img_dir = os.path.join(mot_seq_dir, "img1")
     frames = sorted([f for f in os.listdir(img_dir) if f.endswith(".jpg")])
     if not frames:
-        raise FileNotFoundError(f"Не знайдено кадрів у {img_dir}")
+        raise FileNotFoundError(f"No frames found in {img_dir}")
 
     first_frame = cv2.imread(os.path.join(img_dir, frames[0]))
     h, w = first_frame.shape[:2]
@@ -25,12 +25,12 @@ def build_demo_video_from_mot(mot_seq_dir: str, out_video_path: str, fps: int = 
     for fname in frames:
         writer.write(cv2.imread(os.path.join(img_dir, fname)))
     writer.release()
-    print(f"[INFO] Зібрано вхідне тестове відео ({len(frames)} кадрів): {out_video_path}")
+    print(f"[INFO] Built input test video ({len(frames)} frames): {out_video_path}")
     return out_video_path
 
 
 def get_color_for_id(track_id: int) -> tuple:
-    """Генерує стабільний яскравий BGR-колір для кожного унікального ID."""
+    """Generate a deterministic bright BGR color for each unique track ID."""
     np.random.seed(track_id * 37)
     color = np.random.randint(60, 255, size=3).tolist()
     return int(color[0]), int(color[1]), int(color[2])
@@ -47,7 +47,7 @@ def run_tracking_pipeline(
     model = YOLO(weights_path)
     cap = cv2.VideoCapture(source_video)
     if not cap.isOpened():
-        raise RuntimeError(f"Не вдалося відкрити відео: {source_video}")
+        raise RuntimeError(f"Failed to open video source: {source_video}")
 
     width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
@@ -61,7 +61,7 @@ def run_tracking_pipeline(
     unique_ids = set()
     frame_times = []
 
-    print(f"[INFO] Запуск трекінгу: {source_video} -> {output_video}")
+    print(f"[INFO] Starting tracking pipeline: {source_video} -> {output_video}")
     frame_idx = 0
     while True:
         ret, frame = cap.read()
@@ -70,7 +70,7 @@ def run_tracking_pipeline(
 
         t_start = time.perf_counter()
 
-        # Детекція + трекінг ByteTrack (persist=True зберігає стан треків між кадрами)
+        # Run detection + ByteTrack association (persist=True preserves track state across frames).
         results = model.track(
             frame,
             imgsz=imgsz,
@@ -98,13 +98,13 @@ def run_tracking_pipeline(
                 x1, y1, x2, y2 = map(int, box)
                 color = get_color_for_id(tid)
 
-                # Оновлюємо траєкторію руху (точка ніг / низ центру рамки)
+                # Update trajectory history using the bottom-center foot anchor.
                 foot_pt = ((x1 + x2) // 2, y2)
                 track_history[tid].append(foot_pt)
                 if len(track_history[tid]) > 25:
                     track_history[tid].pop(0)
 
-                # Малюємо рамку та підпис ID
+                # Draw bounding box and track ID badge.
                 cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
                 label = f"ID:{tid} {conf:.2f}"
                 (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.55, 2)
@@ -120,12 +120,12 @@ def run_tracking_pipeline(
                     cv2.LINE_AA,
                 )
 
-                # Малюємо хвіст траєкторії
+                # Draw motion trajectory trail.
                 if len(track_history[tid]) >= 2:
                     pts = np.array(track_history[tid], dtype=np.int32).reshape((-1, 1, 2))
                     cv2.polylines(frame, [pts], isClosed=False, color=color, thickness=2)
 
-        # Інформаційна панель зверху зліва (HUD)
+        # Top-left telemetry HUD overlay.
         cv2.rectangle(frame, (12, 12), (430, 92), (20, 20, 20), -1)
         cv2.putText(
             frame,
@@ -154,15 +154,15 @@ def run_tracking_pipeline(
     cap.release()
     writer.release()
 
-    # Пропускаємо перші 5 кадрів (прогрів CUDA) для точного середнього FPS
+    # Skip the first 5 frames (CUDA warm-up) for steady-state throughput measurement.
     steady_times = frame_times[5:] if len(frame_times) > 5 else frame_times
     avg_fps = 1.0 / np.mean(steady_times)
 
     print("\n" + "=" * 60)
-    print(f"[SUCCESS] Відео з трекінгом збережено: {output_video}")
-    print(f"  Оброблено кадрів:           {frame_idx}")
-    print(f"  Середня швидкість (PyTorch): {avg_fps:.2f} FPS ({np.mean(steady_times)*1000:.2f} мс/кадр)")
-    print(f"  Унікальних треків (ID):     {len(unique_ids)}")
+    print(f"[SUCCESS] Tracked output video saved to: {output_video}")
+    print(f"  Processed frames:           {frame_idx}")
+    print(f"  Average throughput (PyTorch): {avg_fps:.2f} FPS ({np.mean(steady_times)*1000:.2f} ms/frame)")
+    print(f"  Unique tracks (IDs):        {len(unique_ids)}")
     print("=" * 60)
 
 

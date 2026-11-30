@@ -12,31 +12,31 @@ from evaluate import compute_iou_matrix, compute_ap, get_size_bucket
 
 
 def export_models(pt_path: str, models_dir: str, imgsz: int = 960):
-    """Експортує PyTorch-ваги у ONNX та оптимізований TensorRT engine."""
+    """Export PyTorch weights to ONNX and a compiled TensorRT engine."""
     onnx_dst = os.path.join(models_dir, "best.onnx")
     engine_dst = os.path.join(models_dir, "best.engine")
 
     if not os.path.exists(onnx_dst):
-        print("\n[INFO] Експорт моделі у ONNX...")
+        print("\n[INFO] Exporting model to ONNX...")
         model = YOLO(pt_path)
         exported_onnx = model.export(format="onnx", imgsz=imgsz, simplify=True)
         if os.path.abspath(exported_onnx) != os.path.abspath(onnx_dst):
             shutil.move(exported_onnx, onnx_dst)
-        print(f"[SUCCESS] ONNX збережено: {onnx_dst}")
+        print(f"[SUCCESS] ONNX model saved to: {onnx_dst}")
 
     if not os.path.exists(engine_dst):
-        print("\n[INFO] Експорт і компіляція TensorRT engine (може зайняти 1-3 хвилини)...")
+        print("\n[INFO] Exporting and compiling TensorRT engine (this may take 1-3 minutes)...")
         model = YOLO(pt_path)
         exported_engine = model.export(format="engine", imgsz=imgsz, half=False, device=0, workspace=4, simplify=True)
         if os.path.abspath(exported_engine) != os.path.abspath(engine_dst):
             shutil.move(exported_engine, engine_dst)
-        print(f"[SUCCESS] TensorRT engine збережено: {engine_dst}")
+        print(f"[SUCCESS] TensorRT engine saved to: {engine_dst}")
 
     return onnx_dst, engine_dst
 
 
 def evaluate_backend(model_path: str, backend_name: str, test_img_dir: str, test_lbl_dir: str, imgsz: int = 960, conf_op: float = 0.35):
-    """Оцінює якість (Precision, Recall, mAP@50, FP на негативах), FPS та споживання пам'яті."""
+    """Evaluate accuracy (Precision, Recall, mAP@50, negative FP), FPS, and GPU memory usage."""
     torch.cuda.empty_cache()
     torch.cuda.reset_peak_memory_stats(0)
     mem_before = torch.cuda.memory_allocated(0)
@@ -44,6 +44,7 @@ def evaluate_backend(model_path: str, backend_name: str, test_img_dir: str, test
     model = YOLO(model_path, task="detect")
     test_files = sorted([f for f in os.listdir(test_img_dir) if f.endswith(".jpg")])
 
+    # Warm up the backend before measuring inference latency.
     dummy = np.zeros((1080, 1920, 3), dtype=np.uint8)
     for _ in range(15):
         model.predict(dummy, imgsz=imgsz, conf=0.35, verbose=False)
@@ -55,7 +56,7 @@ def evaluate_backend(model_path: str, backend_name: str, test_img_dir: str, test
     neg_fp_boxes = 0
     pure_infer_times = []
 
-    print(f"\n[INFO] Валідація та бенчмарк [{backend_name}] ({os.path.basename(model_path)})...")
+    print(f"\n[INFO] Running evaluation and benchmark for [{backend_name}] ({os.path.basename(model_path)})...")
     for fname in tqdm(test_files):
         img_path = os.path.join(test_img_dir, fname)
         lbl_path = os.path.join(test_lbl_dir, f"{os.path.splitext(fname)[0]}.txt")
@@ -241,7 +242,7 @@ def run_benchmark():
     plt.tight_layout()
     plt.savefig(fig_path, dpi=150)
     plt.close()
-    print(f"\n[SUCCESS] Результати бенчмарку збережено у {json_path} та {fig_path}")
+    print(f"\n[SUCCESS] Benchmark results saved to {json_path} and {fig_path}")
 
 
 if __name__ == "__main__":
