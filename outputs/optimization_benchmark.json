@@ -1,0 +1,62 @@
+[
+  {
+    "backend": "PyTorch",
+    "file": "best.pt",
+    "file_size_mb": 18.32,
+    "latency_ms": 19.79,
+    "fps": 50.54,
+    "torch_vram_mb": 96.0,
+    "total_gpu_vram_used_mb": 1355.5,
+    "neg_fp_boxes": 79,
+    "metrics_all": {
+      "precision": 0.8735,
+      "recall": 0.384,
+      "mAP50": 0.4339
+    },
+    "metrics_large": {
+      "precision": 0.8974,
+      "recall": 0.7811,
+      "mAP50": 0.8315
+    }
+  },
+  {
+    "backend": "ONNX Runtime",
+    "file": "best.onnx",
+    "file_size_mb": 36.37,
+    "latency_ms": 198.32,
+    "fps": 5.04,
+    "torch_vram_mb": 0.0,
+    "total_gpu_vram_used_mb": 1169.5,
+    "neg_fp_boxes": 74,
+    "metrics_all": {
+      "precision": 0.8837,
+      "recall": 0.4004,
+      "mAP50": 0.4462
+    },
+    "metrics_large": {
+      "precision": 0.9016,
+      "recall": 0.7996,
+      "mAP50": 0.8513
+    }
+  },
+  {
+    "backend": "TensorRT",
+    "file": "best.engine",
+    "file_size_mb": 232.68,
+    "latency_ms": 19.22,
+    "fps": 52.04,
+    "torch_vram_mb": 10.9,
+    "total_gpu_vram_used_mb": 1483.5,
+    "neg_fp_boxes": 74,
+    "metrics_all": {
+      "precision": 0.8836,
+      "recall": 0.4002,
+      "mAP50": 0.4462
+    },
+    "metrics_large": {
+      "precision": 0.9016,
+      "recall": 0.7996,
+      "mAP50": 0.8513
+    }
+  }
+]
