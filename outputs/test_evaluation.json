@@ -1,0 +1,37 @@
+{
+  "operating_conf": 0.35,
+  "iou_threshold": 0.5,
+  "size_breakdown": {
+    "All": {
+      "gt_count": 5862,
+      "precision": 0.8735,
+      "recall": 0.384,
+      "mAP50": 0.4339
+    },
+    "Small (<32x32)": {
+      "gt_count": 430,
+      "precision": 0.0,
+      "recall": 0.0,
+      "mAP50": 0.0099
+    },
+    "Medium (32x32..96x96)": {
+      "gt_count": 2992,
+      "precision": 0.765,
+      "recall": 0.1153,
+      "mAP50": 0.155
+    },
+    "Large (>96x96)": {
+      "gt_count": 2440,
+      "precision": 0.8974,
+      "recall": 0.7811,
+      "mAP50": 0.8315
+    }
+  },
+  "negative_frames": {
+    "total_negative_images": 250,
+    "images_with_false_alarms": 65,
+    "clean_images_without_alarms": 185,
+    "false_alarm_image_rate_pct": 26.0,
+    "total_false_positive_boxes": 79
+  }
+}
