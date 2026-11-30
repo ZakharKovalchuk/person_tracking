@@ -1,0 +1,15 @@
+# Середовище та кеш Python
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Важкі дані та тимчасові логи тренування
+data/
+runs/
+*.zip
+*.tar.gz
+
+# Системні файли
+.DS_Store
+Thumbs.db
