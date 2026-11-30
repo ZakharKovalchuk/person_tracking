@@ -124,9 +124,9 @@ Evaluated on an **NVIDIA GeForce RTX 3050 Laptop GPU (6 GB VRAM, Ampere `sm_86`)
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **PyTorch (`best.pt`)** | RTX 3050 GPU | 18.32 MB | 19.79 ms | 50.54 FPS | 0.4339 | 0.8315 | 0.8735 | 0.3840 | 79 |
 | **ONNX Runtime (`best.onnx`)** | Ryzen 7 CPU* | 36.37 MB | 198.32 ms | 5.04 FPS | 0.4462 | 0.8513 | 0.8837 | 0.4004 | 74 |
-| **TensorRT 11.5 (`best.engine`)** | RTX 3050 GPU | 232.68 MB | **19.22 ms** | **52.04 FPS** | **0.4462** | **0.8513** | **0.8836** | **0.4002** | **74** |
+| **TensorRT 11.5 FP32 (`best.engine`)** | RTX 3050 GPU | 232.68 MB | **19.22 ms** | **52.04 FPS** | **0.4462** | **0.8513** | **0.8836** | **0.4002** | **74** |
 
-*\*Note: The installed `onnxruntime 1.32` wheel targets CUDA 13 (`libcublas.so.13`), gracefully falling back to `CPUExecutionProvider` on CUDA 12.4 and illustrating a **10.3× speedup** from CPU execution (5.04 FPS) to TensorRT GPU execution (52.04 FPS).*
+*\*Note: The TensorRT engine is compiled in **FP32** precision (`half=False`), as FP16 export in this environment was blocked by a dependency conflict (`nvidia-modelopt` requires `torch>=2.8`, while the environment runs `torch 2.6.0+cu124`). Also, the installed `onnxruntime 1.32` wheel targets CUDA 13 (`libcublas.so.13`), falling back to `CPUExecutionProvider` on CUDA 12.4 and illustrating a **10.3× speedup** from CPU execution (5.04 FPS) to TensorRT GPU execution (52.04 FPS).*
 
 ![Optimization Benchmark](outputs/figures/optimization_benchmark.png)
 
