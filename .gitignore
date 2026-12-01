@@ -17,3 +17,6 @@ yolo11s.pt
 models/best.onnx
 models/best.engine
 data/sample_test.mp4
+
+models/*.engine
+models/*.onnx

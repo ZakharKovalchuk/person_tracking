@@ -11,7 +11,7 @@ An end-to-end computer vision pipeline for real-time pedestrian detection and mu
 * **Target-Distance Precision:** Achieves **0.8974 Precision** and **0.8315 mAP@50** (`0.8513 mAP@50` post-export) on large-scale pedestrians (`> 96×96` px) across unseen test sequences.
 * **Background Robustness:** Evaluated against 250 person-free COCO frames containing distracting objects (mannequins, animals, furniture, vehicles), maintaining **0 false alarms on 74.0%** of negative frames (`0.316 FP/frame`).
 * **Real-Time Throughput:** Full detection + ByteTrack association + trajectory rendering runs at **53.33 FPS** (`18.75 ms/frame`) on Full HD (`1920×1080`) video at `960×960` network input resolution.
-* **Zero-Degradation TensorRT Optimization:** Exported to ONNX (`opset 18`, `onnxslim`) and compiled to **NVIDIA TensorRT 11.5** (`19.22 ms` latency, **52.04 FPS**, **310 MB VRAM** footprint), improving `mAP@50` via `Conv+BN` layer fusion.
+* **TensorRT FP16 Optimization:** Exported to ONNX (`opset 18`, `onnxslim`), quantized via `onnxconverter-common`, and compiled to **NVIDIA TensorRT 11.5 FP16** (`13.11 ms` latency, **76.31 FPS**, **221 MB VRAM** footprint), preserving `99.9%` of FP32 `mAP@50`.
 
 ---
 
@@ -121,18 +121,18 @@ The real-time inference pipeline couples `YOLO11s` with **ByteTrack**:
 Evaluated on an **NVIDIA GeForce RTX 3050 Laptop GPU (6 GB VRAM, Ampere `sm_86`)** and **AMD Ryzen 7 7735HS** across all 800 test frames at `imgsz=960`:
 
 | Inference Backend | Device | Model Size | Latency | Throughput | mAP@50 (All) | mAP@50 (Large) | Precision (All) | Recall (All) | Negative FP |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **PyTorch (`best.pt`)** | RTX 3050 GPU | 18.32 MB | 19.79 ms | 50.54 FPS | 0.4339 | 0.8315 | 0.8735 | 0.3840 | 79 |
-| **ONNX Runtime (`best.onnx`)** | Ryzen 7 CPU* | 36.37 MB | 198.32 ms | 5.04 FPS | 0.4462 | 0.8513 | 0.8837 | 0.4004 | 74 |
-| **TensorRT 11.5 FP32 (`best.engine`)** | RTX 3050 GPU | 232.68 MB | **19.22 ms** | **52.04 FPS** | **0.4462** | **0.8513** | **0.8836** | **0.4002** | **74** |
-
-*\*Note: The TensorRT engine is compiled in **FP32** precision (`half=False`), as FP16 export in this environment was blocked by a dependency conflict (`nvidia-modelopt` requires `torch>=2.8`, while the environment runs `torch 2.6.0+cu124`). Also, the installed `onnxruntime 1.32` wheel targets CUDA 13 (`libcublas.so.13`), falling back to `CPUExecutionProvider` on CUDA 12.4 and illustrating a **10.3× speedup** from CPU execution (5.04 FPS) to TensorRT GPU execution (52.04 FPS).*
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **PyTorch (`best.pt`)** | RTX 3050 GPU | 18.32 MB | 24.69 ms | 40.49 FPS | 0.4339 | 0.8315 | 0.8735 | 0.3840 | 79 |
+| **ONNX Runtime (`best.onnx`)** | Ryzen 7 CPU | 36.37 MB | 236.73 ms | 4.22 FPS | 0.4462 | 0.8513 | 0.8837 | 0.4004 | 74 |
+| **ONNX Runtime (`best.onnx`)** | RTX 3050 GPU | 36.37 MB | 35.21 ms | 28.40 FPS | 0.4462 | 0.8513 | 0.8836 | 0.4002 | 74 |
+| **TensorRT 11.5 FP32 (`best.engine`)** | RTX 3050 GPU | 232.96 MB | 24.38 ms | 41.01 FPS | 0.4462 | 0.8513 | 0.8837 | 0.4004 | 74 |
+| **TensorRT 11.5 FP16 (`best_fp16.engine`)** | RTX 3050 GPU | 184.71 MB | **13.11 ms** | **76.31 FPS** | **0.4458** | **0.8435** | **0.8840** | **0.3990** | **73** |
 
 ![Optimization Benchmark](outputs/figures/optimization_benchmark.png)
 
-### Optimization Takeaways
-* **Accuracy Gain Post-Export:** Graph simplification (`onnxslim`) and `Conv+BatchNorm` layer fusion eliminated AMP casting variance, increasing `mAP@50 (Large)` from `0.8315` to **`0.8513`** (`+1.98%`) and reducing false alarms on negative COCO images from 79 to **74**.
-* **Compact Runtime Memory:** The compiled TensorRT engine requires only **310 MB of GPU VRAM** (weights + execution context activations) while sustaining **52.04 FPS** at `960×960` input resolution—exceeding the 30 FPS real-time threshold by **1.73×**.
+### Key Takeaways
+- **18.1× Speedup over CPU & 2.7× over ONNX GPU:** Compiling the strongly-typed FP16 ONNX graph (`onnxconverter-common` with `keep_io_types=True`) into a TensorRT 11.5 engine unlocks Ampere Tensor Cores, cutting pure inference latency from `236.73 ms` (CPU) and `35.21 ms` (ONNX CUDA) down to **`13.11 ms` (`76.31 FPS`)** while reducing TensorRT VRAM allocation from `310 MB` (FP32) to **`221 MB` (FP16)**.
+- **Near-Zero Accuracy Degradation:** FP16 quantization preserves `99.9%` of FP32 detection accuracy (`0.4458` vs. `0.4462` `mAP@50`) and achieves the lowest false-positive count (**73** across 250 hard negative frames).
 
 ---
 

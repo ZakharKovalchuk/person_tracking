@@ -1,12 +1,13 @@
 [
   {
-    "backend": "PyTorch",
+    "backend": "PyTorch (GPU)",
+    "device": "RTX 3050 GPU",
     "file": "best.pt",
     "file_size_mb": 18.32,
-    "latency_ms": 25.72,
-    "fps": 38.88,
-    "torch_vram_mb": 96.0,
-    "total_gpu_vram_used_mb": 1355.5,
+    "latency_ms": 24.69,
+    "fps": 40.49,
+    "torch_vram_mb": 164.3,
+    "total_gpu_vram_used_mb": 1301.5,
     "neg_fp_boxes": 79,
     "metrics_all": {
       "precision": 0.8735,
@@ -20,13 +21,14 @@
     }
   },
   {
-    "backend": "ONNX Runtime",
+    "backend": "ONNX (CPU)",
+    "device": "CPU",
     "file": "best.onnx",
     "file_size_mb": 36.37,
-    "latency_ms": 206.68,
-    "fps": 4.84,
+    "latency_ms": 236.73,
+    "fps": 4.22,
     "torch_vram_mb": 0.0,
-    "total_gpu_vram_used_mb": 1169.5,
+    "total_gpu_vram_used_mb": 1107.5,
     "neg_fp_boxes": 74,
     "metrics_all": {
       "precision": 0.8837,
@@ -40,13 +42,35 @@
     }
   },
   {
-    "backend": "TensorRT",
+    "backend": "ONNX (GPU)",
+    "device": "RTX 3050 GPU",
+    "file": "best.onnx",
+    "file_size_mb": 36.37,
+    "latency_ms": 35.21,
+    "fps": 28.4,
+    "torch_vram_mb": 14.3,
+    "total_gpu_vram_used_mb": 1705.5,
+    "neg_fp_boxes": 74,
+    "metrics_all": {
+      "precision": 0.8836,
+      "recall": 0.4002,
+      "mAP50": 0.4462
+    },
+    "metrics_large": {
+      "precision": 0.9016,
+      "recall": 0.7996,
+      "mAP50": 0.8513
+    }
+  },
+  {
+    "backend": "TRT FP32",
+    "device": "RTX 3050 GPU",
     "file": "best.engine",
     "file_size_mb": 232.96,
-    "latency_ms": 25.17,
-    "fps": 39.73,
+    "latency_ms": 24.38,
+    "fps": 41.01,
     "torch_vram_mb": 10.9,
-    "total_gpu_vram_used_mb": 1483.5,
+    "total_gpu_vram_used_mb": 1455.5,
     "neg_fp_boxes": 74,
     "metrics_all": {
       "precision": 0.8837,
@@ -57,6 +81,27 @@
       "precision": 0.9016,
       "recall": 0.7996,
       "mAP50": 0.8513
+    }
+  },
+  {
+    "backend": "TRT FP16",
+    "device": "RTX 3050 GPU",
+    "file": "best_fp16.engine",
+    "file_size_mb": 184.71,
+    "latency_ms": 13.11,
+    "fps": 76.31,
+    "torch_vram_mb": 24.1,
+    "total_gpu_vram_used_mb": 1353.5,
+    "neg_fp_boxes": 73,
+    "metrics_all": {
+      "precision": 0.884,
+      "recall": 0.399,
+      "mAP50": 0.4458
+    },
+    "metrics_large": {
+      "precision": 0.9022,
+      "recall": 0.798,
+      "mAP50": 0.8435
     }
   }
 ]
