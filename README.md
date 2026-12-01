@@ -138,6 +138,19 @@ Evaluated on an **NVIDIA GeForce RTX 3050 Laptop GPU (6 GB VRAM, Ampere `sm_86`)
 
 ## 6. Quickstart & Reproduction
 
+### Demo Videos & Quick Inference
+Pre-rendered H.264 tracking results are available directly in the repository for instant browser playback, alongside raw 10-second unseen `MOT17` test clips in `data/samples/`:
+
+* **Crosswalk Crowd (`MOT17-08`):** [Raw Input](data/samples/mot17_08_crosswalk.mp4) | [Tracked Output](outputs/videos/mot17_08_crosswalk_tracked.mp4)
+* **Pedestrian Street (`MOT17-11`):** [Raw Input](data/samples/mot17_11_street.mp4) | [Tracked Output](outputs/videos/mot17_11_street_tracked.mp4)
+
+To reproduce the tracking output locally using the included `YOLO11s` weights (`models/best.pt`):
+
+```bash
+python3 src/track_video.py \
+  --weights models/best.pt \
+  --source data/samples/mot17_08_crosswalk.mp4 \
+  --output outputs/videos/custom_tracked.mp4
 ### Environment Setup
 ```bash
 git clone https://github.com/ZakharKovalchuk/person_tracking.git

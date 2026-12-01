@@ -5,7 +5,7 @@ __pycache__/
 .ipynb_checkpoints/
 
 # Важкі дані та тимчасові логи тренування
-data/
+data/*
 runs/
 *.zip
 *.tar.gz
@@ -18,5 +18,13 @@ models/best.onnx
 models/best.engine
 data/sample_test.mp4
 
+models/*.engine
+models/*.onnx
+
+# Keep lightweight demo inputs and tracked H.264 outputs in Git
+!data/samples/
+!data/samples/*.mp4
+!outputs/videos/
+!outputs/videos/*.mp4
 models/*.engine
 models/*.onnx
