@@ -54,7 +54,8 @@ def run_tracking_pipeline(
     src_fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
     total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
 
-    os.makedirs(os.path.dirname(output_video), exist_ok=True)
+    if os.path.dirname(output_video):
+        os.makedirs(os.path.dirname(output_video), exist_ok=True)
     writer = cv2.VideoWriter(output_video, cv2.VideoWriter_fourcc(*"mp4v"), src_fps, (width, height))
 
     track_history = defaultdict(list)
