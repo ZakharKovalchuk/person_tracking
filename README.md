@@ -117,7 +117,7 @@ Evaluated on **800 unseen test frames** (`MOT17-11`, `MOT17-13`, and 250 negativ
 The real-time inference pipeline couples `YOLO11s` with **ByteTrack**:
 * **Two-Stage Association:** High-confidence detections (`track_high_thresh=0.45`) establish primary trajectories, while low-confidence detections (`track_low_thresh=0.15`) recover occluded pedestrians without spawning false tracks (`new_track_thresh=0.50`).
 * **Occlusion Memory:** A 45-frame Kalman filter buffer (`track_buffer=45`, `1.5s` at 30 FPS) preserves track identities during brief crossings.
-* **End-to-End Video Throughput:** Processes 900 Full HD frames (`MOT17-11`) at **53.33 FPS** (`18.75 ms/frame`), rendering bounding boxes, confidence scores, unique track IDs, 25-frame motion trails, and a live telemetry HUD.
+* **End-to-End Video Throughput:** Processes 900 Full HD frames (`MOT17-11`) at **35–55 FPS**, rendering bounding boxes, confidence scores, unique track IDs, 25-frame motion trails, and a live telemetry HUD.
 
 ---
 
@@ -149,13 +149,13 @@ Pre-rendered H.264 tracking results are available directly in the repository for
 - **Crosswalk Crowd (`MOT17-08`):** [Raw Input](data/samples/mot17_08_crosswalk.mp4) | [Tracked Output](outputs/videos/mot17_08_crosswalk_tracked.mp4)
 - **Pedestrian Street (`MOT17-11`):** [Raw Input](data/samples/mot17_11_street.mp4) | [Tracked Output](outputs/videos/mot17_11_street_tracked.mp4)
 
-To reproduce the tracking output locally using the included `YOLO11s` weights (`models/best.pt`):
+To test inference locally on the included samples or your own `.mp4` video (saved to the git-ignored `outputs/temp/` folder):
 
 ```bash
 python3 src/track_video.py \
   --weights models/best.pt \
   --source data/samples/mot17_08_crosswalk.mp4 \
-  --output outputs/videos/custom_tracked.mp4
+  --output outputs/temp/tracked_result.mp4
 ```
 
 ### Environment Setup
@@ -179,7 +179,7 @@ python3 src/train.py
 python3 src/evaluate.py
 
 # 4. Run real-time detection + ByteTrack on video
-python3 src/track_video.py --weights models/best.pt --source data/samples/mot17_08_crosswalk.mp4 --output outputs/videos/mot17_08_crosswalk_tracked.mp4
+python3 src/track_video.py --weights models/best.pt --source data/samples/mot17_08_crosswalk.mp4 --output outputs/temp/tracked_result.mp4
 
 # 5. Export to ONNX / TensorRT and run pre/post optimization benchmark
 python3 src/benchmark.py

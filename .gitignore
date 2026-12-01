@@ -24,3 +24,6 @@ models/*.engine
 # OS & editor artifacts
 .DS_Store
 Thumbs.db
+
+# Temporary inference outputs
+outputs/temp/
