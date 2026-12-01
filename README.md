@@ -10,7 +10,7 @@ An end-to-end computer vision pipeline for real-time pedestrian detection and mu
 
 * **Target-Distance Precision:** Achieves **0.8974 Precision** and **0.8315 mAP@50** (`0.8513 mAP@50` post-export) on large-scale pedestrians (`> 96×96` px) across unseen test sequences.
 * **Background Robustness:** Evaluated against 250 person-free COCO frames containing distracting objects (mannequins, animals, furniture, vehicles), maintaining **0 false alarms on 74.0%** of negative frames (`0.316 FP/frame`).
-* **Real-Time Throughput:** Full detection + ByteTrack association + trajectory rendering runs at **53.33 FPS** (`18.75 ms/frame`) on Full HD (`1920×1080`) video at `960×960` network input resolution.
+* **Real-Time Throughput:** Full detection + ByteTrack association + trajectory rendering runs at **35–55 FPS** on Full HD (`1920×1080`) video at `960×960` network input resolution.
 * **TensorRT FP16 Optimization:** Exported to ONNX (`opset 18`, `onnxslim`), quantized via `onnxconverter-common`, and compiled to **NVIDIA TensorRT 11.5 FP16** (`13.11 ms` latency, **76.31 FPS**, **221 MB VRAM** footprint), preserving `99.9%` of FP32 `mAP@50`.
 
 ---
@@ -22,6 +22,10 @@ person_tracking/
 ├── configs/
 │   ├── dataset.yaml               # YOLO single-class dataset configuration (nc=1: person)
 │   └── bytetrack.yaml             # Tuned ByteTrack association & Kalman filter parameters
+├── data/
+│   └── samples/
+│       ├── mot17_08_crosswalk.mp4         # Unseen 10s crowded crosswalk test clip (MOT17-08)
+│       └── mot17_11_street.mp4            # Unseen 10s pedestrian street test clip (MOT17-11)
 ├── models/
 │   └── best.pt                    # Fine-tuned YOLO11s weights (960px input resolution)
 ├── outputs/
@@ -34,7 +38,8 @@ person_tracking/
 │   │   ├── test_metrics_by_size.png       # Test set Precision/Recall/mAP@50 by COCO size buckets
 │   │   └── optimization_benchmark.png     # PyTorch vs. ONNX Runtime vs. TensorRT comparison
 │   ├── videos/
-│   │   └── tracked_demo.mp4               # Annotated Full HD output video with IDs & trajectories
+│   │   ├── mot17_08_crosswalk_tracked.mp4 # Annotated H.264 output for MOT17-08 crosswalk
+│   │   └── mot17_11_street_tracked.mp4    # Annotated H.264 output for MOT17-11 street
 │   ├── test_evaluation.json               # Detailed test evaluation metrics & negative-frame stats
 │   └── optimization_benchmark.json        # Latency, FPS, VRAM, and accuracy benchmark logs
 ├── src/
@@ -141,8 +146,8 @@ Evaluated on an **NVIDIA GeForce RTX 3050 Laptop GPU (6 GB VRAM, Ampere `sm_86`)
 ### Demo Videos & Quick Inference
 Pre-rendered H.264 tracking results are available directly in the repository for instant browser playback, alongside raw 10-second unseen `MOT17` test clips in `data/samples/`:
 
-* **Crosswalk Crowd (`MOT17-08`):** [Raw Input](data/samples/mot17_08_crosswalk.mp4) | [Tracked Output](outputs/videos/mot17_08_crosswalk_tracked.mp4)
-* **Pedestrian Street (`MOT17-11`):** [Raw Input](data/samples/mot17_11_street.mp4) | [Tracked Output](outputs/videos/mot17_11_street_tracked.mp4)
+- **Crosswalk Crowd (`MOT17-08`):** [Raw Input](data/samples/mot17_08_crosswalk.mp4) | [Tracked Output](outputs/videos/mot17_08_crosswalk_tracked.mp4)
+- **Pedestrian Street (`MOT17-11`):** [Raw Input](data/samples/mot17_11_street.mp4) | [Tracked Output](outputs/videos/mot17_11_street_tracked.mp4)
 
 To reproduce the tracking output locally using the included `YOLO11s` weights (`models/best.pt`):
 
@@ -151,6 +156,8 @@ python3 src/track_video.py \
   --weights models/best.pt \
   --source data/samples/mot17_08_crosswalk.mp4 \
   --output outputs/videos/custom_tracked.mp4
+```
+
 ### Environment Setup
 ```bash
 git clone https://github.com/ZakharKovalchuk/person_tracking.git
@@ -172,7 +179,7 @@ python3 src/train.py
 python3 src/evaluate.py
 
 # 4. Run real-time detection + ByteTrack on video
-python3 src/track_video.py --weights models/best.pt --source data/sample_test.mp4 --output outputs/videos/tracked_demo.mp4
+python3 src/track_video.py --weights models/best.pt --source data/samples/mot17_08_crosswalk.mp4 --output outputs/videos/mot17_08_crosswalk_tracked.mp4
 
 # 5. Export to ONNX / TensorRT and run pre/post optimization benchmark
 python3 src/benchmark.py

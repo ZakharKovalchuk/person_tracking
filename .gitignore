@@ -1,30 +1,26 @@
-# Середовище та кеш Python
+# Python environment & cache
 venv/
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 
-# Важкі дані та тимчасові логи тренування
+# Raw datasets, archives & training logs
 data/*
 runs/
 *.zip
 *.tar.gz
 
-# Системні файли
-.DS_Store
-Thumbs.db
+# Exported & temporary model weights
 yolo11s.pt
-models/best.onnx
-models/best.engine
-data/sample_test.mp4
-
-models/*.engine
 models/*.onnx
+models/*.engine
 
 # Keep lightweight demo inputs and tracked H.264 outputs in Git
 !data/samples/
 !data/samples/*.mp4
 !outputs/videos/
 !outputs/videos/*.mp4
-models/*.engine
-models/*.onnx
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
